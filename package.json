@@ -1,0 +1,10 @@
+{
+  "name": "interview-trainer",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "db:generate": "pnpm --filter @app/db generate",
+    "db:migrate": "pnpm --filter @app/db migrate"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
