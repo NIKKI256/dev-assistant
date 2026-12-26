@@ -3,6 +3,7 @@ import Link from "next/link";
 const NAV_LINKS = [
   { href: "/", label: "Главная" },
   { href: "/topics", label: "Темы" },
+  { href: "/learn", label: "Теория" },
 ] as const;
 
 export function SiteHeader() {

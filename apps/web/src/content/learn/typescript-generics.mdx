@@ -1,0 +1,85 @@
+export const metadata = {
+  title: "Дженерики в TypeScript без боли",
+  description:
+    "Как читать и писать дженерики, когда нужны constraints, условные типы и inference — на примерах из реальной жизни.",
+  topicSlug: "typescript",
+  updatedAt: "2026-12-24",
+};
+
+# Дженерики в TypeScript без боли
+
+Дженерик — это **параметр типа**. Как функция принимает значения, так тип принимает другие типы. Всё. Остальное — надстройки для управления выводом и ограничениями.
+
+## Минимальный пример
+
+<CodeBlock language="ts" filename="identity.ts">
+{`function identity<T>(value: T): T {
+  return value;
+}
+
+const a = identity("hello"); // T выведен как "hello" (literal)
+const b = identity<string>("hello"); // T явно: string`}
+</CodeBlock>
+
+Обрати внимание: без явного `<string>` TS выводит **литеральный** тип `"hello"`, а не `string`. Это называется *narrowing*. Иногда нам нужно обратное — расширить через `as string` или задать явно.
+
+## Constraints: `extends`
+
+Если T должен "уметь" что-то — ограничиваем через `extends`:
+
+<CodeBlock language="ts" filename="getLength.ts">
+{`function getLength<T extends { length: number }>(x: T): number {
+  return x.length;
+}
+
+getLength("abc"); // 3
+getLength([1, 2]); // 2
+getLength(42); // ошибка: number не имеет length`}
+</CodeBlock>
+
+<Callout variant="info" title="Частая путаница">
+`extends` у дженерика — это **не наследование**, это *"должен быть совместим с"*. `T extends U` значит "любое T, которое структурно удовлетворяет U".
+</Callout>
+
+## Условные типы
+
+`T extends U ? X : Y` — тип-if. Применяется, когда поведение типа зависит от того, что в него передали.
+
+<CodeBlock language="ts" filename="IsArray.ts">
+{`type IsArray<T> = T extends unknown[] ? true : false;
+
+type A = IsArray<string[]>; // true
+type B = IsArray<number>;   // false`}
+</CodeBlock>
+
+Когда условный тип применяется к **naked** generic параметру (без обёрток), он **дистрибутивный** — автоматически применяется к каждому члену юниона:
+
+<CodeBlock language="ts" filename="distributive.ts">
+{`type ToArray<T> = T extends unknown ? T[] : never;
+
+type R = ToArray<string | number>;
+// = string[] | number[], а НЕ (string | number)[]`}
+</CodeBlock>
+
+Чтобы отключить дистрибутивность — оборачиваем в кортеж: `[T] extends [unknown]`.
+
+## infer: достать тип изнутри
+
+<CodeBlock language="ts" filename="ReturnType.ts">
+{`type MyReturnType<F> = F extends (...args: any[]) => infer R ? R : never;
+
+type X = MyReturnType<() => string>; // string`}
+</CodeBlock>
+
+Это тот же приём, что использует встроенный `ReturnType<T>` в lib.d.ts.
+
+<Callout variant="tip">
+Если тип становится слишком сложным и TS начинает тормозить (или падать с "Type instantiation is excessively deep") — почти всегда спасает **упрощение**: вынести промежуточные псевдонимы, убрать лишние дистрибуции, ограничить constraints.
+</Callout>
+
+## Что спрашивают на собесе
+
+- Чем `unknown` отличается от `any` и почему `unknown` безопаснее.
+- Как работает дистрибутивность условных типов и как её отключить.
+- Что делает `infer` и где используется (`ReturnType`, `Parameters`, `Awaited`).
+- Почему `const x = identity("foo")` выводит `"foo"`, а не `string`.
