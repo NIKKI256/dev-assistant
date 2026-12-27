@@ -1,20 +1,12 @@
-import Link from "next/link";
+import { NotFoundView } from "@/components/not-found-view";
 
-export default function NotFound() {
+export default function QuizNotFound() {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-start gap-4 px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Квиз не найден
-      </h1>
-      <p className="text-[color:var(--muted)]">
-        Такой темы нет. Вернись в каталог и выбери другую.
-      </p>
-      <Link
-        href="/topics"
-        className="rounded-md border border-[color:var(--border)] px-4 py-2 text-sm hover:bg-[color:var(--card)]"
-      >
-        ← К каталогу тем
-      </Link>
-    </section>
+    <NotFoundView
+      title="Квиз не найден"
+      description="Такой темы нет. Вернись в каталог и выбери другую."
+      backHref="/topics"
+      backLabel="← К каталогу тем"
+    />
   );
 }
