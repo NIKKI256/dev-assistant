@@ -101,6 +101,7 @@ async function QuizStage({
 
   return (
     <QuizRunner
+      key={question.id}
       question={question}
       topicSlug={topicSlug}
       index={cursor}
