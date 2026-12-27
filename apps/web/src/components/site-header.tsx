@@ -55,7 +55,12 @@ async function AuthSlot() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[color:var(--muted)]">Привет, {name}</span>
+      <Link
+        href="/app/dashboard"
+        className="text-[color:var(--muted)] transition-colors hover:text-[color:var(--foreground)]"
+      >
+        Привет, {name}
+      </Link>
       <form action={logoutAction}>
         <button
           type="submit"

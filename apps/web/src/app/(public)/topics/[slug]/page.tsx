@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllTopicSlugs, getTopicBySlug } from "@/content/topics";
+import { getQuestionsByTopic } from "@/lib/questions";
 
 export async function generateStaticParams() {
   return getAllTopicSlugs().map((slug) => ({ slug }));
@@ -32,6 +33,9 @@ export default async function TopicPage({
   const topic = getTopicBySlug(slug);
   if (!topic) notFound();
 
+  const questions = await getQuestionsByTopic(topic.slug);
+  const questionsCount = questions.length;
+
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
       <Link
@@ -59,14 +63,35 @@ export default async function TopicPage({
         {topic.description}
       </p>
 
-      <section className="mt-10 rounded-xl border border-dashed border-[color:var(--border)] p-6 text-sm text-[color:var(--muted)]">
+      <section className="mt-10 rounded-xl border border-[color:var(--border)] bg-[color:var(--card)] p-6">
         <h2 className="text-base font-medium text-[color:var(--foreground)]">
-          Вопросы по теме
+          Квиз по теме
         </h2>
-        <p className="mt-2">
-          Появятся в Эпике 4 (квиз). Пока здесь плейсхолдер — это нормально для
-          MVP Фазы 1.
-        </p>
+        {questionsCount > 0 ? (
+          <>
+            <p className="mt-2 text-sm text-[color:var(--muted)]">
+              {questionsCount} вопрос
+              {questionsCount % 10 === 1 && questionsCount % 100 !== 11
+                ? ""
+                : questionsCount % 10 >= 2 &&
+                    questionsCount % 10 <= 4 &&
+                    (questionsCount % 100 < 10 || questionsCount % 100 >= 20)
+                  ? "а"
+                  : "ов"}{" "}
+              с вариантами. Прогресс сохраняется в cookie.
+            </p>
+            <Link
+              href={`/app/quiz/${topic.slug}`}
+              className="mt-4 inline-flex rounded-md bg-[color:var(--foreground)] px-4 py-2 text-sm font-medium text-[color:var(--background)]"
+            >
+              Начать квиз →
+            </Link>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-[color:var(--muted)]">
+            Вопросов по этой теме пока нет. Это ожидаемо для MVP Фазы 1.
+          </p>
+        )}
       </section>
     </article>
   );
