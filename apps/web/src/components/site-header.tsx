@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth";
+import { logoutAction } from "@/lib/auth-actions";
 
 const NAV_LINKS = [
   { href: "/", label: "Главная" },
@@ -23,8 +26,44 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          <Suspense fallback={<AuthSlotFallback />}>
+            <AuthSlot />
+          </Suspense>
         </nav>
       </div>
     </header>
+  );
+}
+
+function AuthSlotFallback() {
+  return <span className="h-8 w-20 rounded-full bg-[color:var(--card)]" />;
+}
+
+async function AuthSlot() {
+  const name = await getCurrentUser();
+
+  if (!name) {
+    return (
+      <Link
+        href="/login"
+        className="inline-flex h-8 items-center rounded-full border border-[color:var(--border)] px-3 text-xs font-medium transition-colors hover:bg-[color:var(--card)]"
+      >
+        Войти
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[color:var(--muted)]">Привет, {name}</span>
+      <form action={logoutAction}>
+        <button
+          type="submit"
+          className="inline-flex h-8 items-center rounded-full border border-[color:var(--border)] px-3 text-xs font-medium transition-colors hover:bg-[color:var(--card)]"
+        >
+          Выйти
+        </button>
+      </form>
+    </div>
   );
 }
