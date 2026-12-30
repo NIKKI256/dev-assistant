@@ -1,5 +1,7 @@
 # Продукт: AI-тренажёр для подготовки к собесам фронтендера
 
+**Входит в:** Phase 1 → [roadmap-phase-2.md](./roadmap-phase-2.md) → [roadmap-phase-3.md](./roadmap-phase-3.md)
+
 **Фаза 1 — Frontend MVP на Next.js 16**
 **Owner:** dev (он же PO)
 **Стек:** Next.js 16 (App Router, `cacheComponents: true`), React 19, TS strict, Tailwind v4, pnpm workspaces.

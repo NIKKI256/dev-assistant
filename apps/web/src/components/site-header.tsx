@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { href: "/", label: "Главная" },
   { href: "/topics", label: "Темы" },
   { href: "/learn", label: "Теория" },
+  { href: "/search", label: "Поиск" },
 ] as const;
 
 export function SiteHeader() {
